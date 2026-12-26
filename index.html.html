@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyH</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Tahoma, sans-serif; }
+    body { margin: 0; background: #fff; color: #000; }
+    header {
+      border-bottom: 2px solid #000; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .logo { font-size: 24px; font-weight: bold; cursor: pointer; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav button {
+      background: #fff; color: #000; border: 1.5px solid #000;
+      padding: 8px 14px; cursor: pointer; font-weight: bold;
+    }
+    nav button.active, nav button:hover { background: #000; color: #fff; }
+    main { max-width: 980px; margin: 24px auto; padding: 0 16px; min-height: 60vh; }
+    .hidden { display: none !important; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+    .card { border: 1.5px solid #000; padding: 12px; text-align: center; }
+    .card img { width: 100%; height: 190px; object-fit: cover; border: 1px solid #000; margin-bottom: 8px; }
+    .box { border: 1.5px solid #000; padding: 18px; margin-top: 14px; }
+    label { display: block; font-weight: bold; margin-top: 10px; }
+    input, select, textarea { width: 100%; padding: 9px; margin-top: 5px; border: 1.5px solid #000; }
+    .btn {
+      width: 100%; margin-top: 10px; padding: 10px; border: 1.5px solid #000;
+      background: #000; color: #fff; font-weight: bold; cursor: pointer;
+    }
+    .btn:hover { background: #fff; color: #000; }
+    .btn-light { background: #fff; color: #000; }
+    .order-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+    th { background: #000; color: #fff; }
+    .table-wrap { overflow-x: auto; }
+    .alert-banner { border: 2px solid #000; background: #f4f4f4; padding: 12px; margin-bottom: 14px; font-weight: bold; }
+    .hint { font-size: 12px; color: #444; margin-top: 4px; }
+    footer { border-top: 2px solid #000; text-align: center; padding: 18px; margin-top: 40px; }
+    #admin-trigger { cursor: pointer; font-weight: bold; user-select: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" data-tab="store">MyH</div>
+    <nav>
+      <button id="tab-store" class="active" data-tab="store">الهوديز</button>
+      <button id="tab-orders" data-tab="orders">الطلبات (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="new-order-alert" class="alert-banner hidden"></div>
+
+    <section id="sec-store">
+      <h2>الهوديز المتاحة</h2>
+      <div id="products-grid" class="grid"></div>
+    </section>
+
+    <section id="sec-orders" class="hidden">
+      <h2>الطلبات</h2>
+      <div class="box">
+        <div id="cart-list">لا توجد طلبات مختارة.</div>
+        <h3 id="cart-total">الإجمالي: 0 جنيه</h3>
+      </div>
+
+      <div class="box">
+        <h3>إتمام الشراء</h3>
+        <label for="phone1">رقم التليفون:</label>
+        <input type="text" id="phone1" placeholder="010xxxxxxxx" />
+
+        <label for="phone2">الرقم الاحتياطي:</label>
+        <input type="text" id="phone2" placeholder="رقم آخر (اختياري)" />
+
+        <label for="address">العنوان:</label>
+        <textarea id="address" rows="3" placeholder="اكتب العنوان بالتفصيل"></textarea>
+
+        <button class="btn" id="buy-btn">شراء</button>
+      </div>
+    </section>
+
+    <section id="sec-admin" class="hidden">
+      <h2>لوحة المطور — إضافة الهوديز ومتابعة الطلبات</h2>
+
+      <div id="login-box" class="box">
+        <label for="admin-user">اسم المستخدم:</label>
+        <input type="text" id="admin-user" placeholder="MYH" />
+        <label for="admin-pass">كلمة المرور:</label>
+        <input type="password" id="admin-pass" placeholder="كلمة المرور" />
+        <button class="btn" id="login-btn">دخول</button>
+        <p id="login-msg"></p>
+      </div>
+
+      <div id="admin-panel" class="hidden">
+        <div class="box">
+          <h3>إشعارات الطلبات الفورية (Telegram)</h3>
+          <label for="tg-token">Bot Token (اختياري):</label>
+          <input type="text" id="tg-token" placeholder="123456:ABC-DEF..." />
+          <label for="tg-chat-id">Chat ID (اختياري):</label>
+          <input type="text" id="tg-chat-id" placeholder="رقم الشات الخاص بك" />
+          <div class="hint">لو سبتهم فاضيين هيشتغل التنبيه الصوتي + سجل الطلبات + واتساب بس.</div>
+          <button class="btn btn-light" id="save-tg-btn">حفظ إعدادات الإشعار</button>
+        </div>
+
+        <div class="box">
+          <h3>إضافة هودي جديد</h3>
+          <label for="p-name">اسم الهودي:</label>
+          <input type="text" id="p-name" />
+
+          <label for="p-price">السعر (جنيه):</label>
+          <input type="number" id="p-price" />
+
+          <label for="p-sizes">المقاسات المتاحة (مثال: S, M, L, XL):</label>
+          <input type="text" id="p-sizes" value="S, M, L, XL" />
+
+          <label for="p-file">صورة من الجهاز:</label>
+          <input type="file" id="p-file" accept="image/*" />
+
+          <label for="p-url">أو رابط صورة:</label>
+          <input type="text" id="p-url" placeholder="images/hoodie.jpg أو https://..." />
+
+          <button class="btn" id="add-product-btn">إضافة الهودي</button>
+        </div>
+
+        <div class="box">
+          <h3>الطلبات الواردة</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الهودي</th><th>المقاس</th><th>السعر</th>
+                  <th>التليفون</th><th>الاحتياطي</th><th>العنوان</th><th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="saved-orders-body"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-light" id="clear-orders-btn">مسح سجل الطلبات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>رقم الشكاوى: <span dir="ltr">01070632479</span></p>
+    <p><span id="admin-trigger">© MyH</span></p>
+  </footer>
+
+  <script>
+    (function () {
+      const OWNER_WHATSAPP = '201070632479';
+      let isAdminAuthenticated = false;
+      let products = [];
+      let cart = [];
+      let savedOrders = [];
+      let adminClicks = 0;
+
+      try {
+        products = JSON.parse(localStorage.getItem('myh_p_v1') || '[]');
+        if (!Array.isArray(products)) products = [];
+      } catch (e) {
+        products = [];
+      }
+
+      try {
+        savedOrders = JSON.parse(localStorage.getItem('myh_o_v1') || '[]');
+        if (!Array.isArray(savedOrders)) savedOrders = [];
+      } catch (e) {
+        savedOrders = [];
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+          if (ch === '&') return '&amp;';
+          if (ch === '<') return '&lt;';
+          if (ch === '>') return '&gt;';
+          if (ch === '"') return '&quot;';
+          return '&#39;';
+        });
+      }
+
+      function playAlertSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          osc.connect(ctx.destination);
+          osc.start();
+          setTimeout(function () {
+            osc.stop();
+            ctx.close();
+          }, 300);
+        } catch (e) {}
+      }
+
+      async function sendTelegramAlert(text) {
+        const token = localStorage.getItem('myh_tg_token') || '';
+        const chatId = localStorage.getItem('myh_tg_chat_id') || '';
+        if (!token || !chatId) return;
+        try {
+          await fetch('https://api.telegram.org/bot' + encodeURIComponent(token) + '/sendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: text })
+          });
+        } catch (e) {}
+      }
+
+      function showTab(name) {
+        ['store', 'orders', 'admin'].forEach(function (t) {
+          document.getElementById('sec-' + t).classList.add('hidden');
+          const btn = document.getElementById('tab-' + t);
+          if (btn) btn.classList.remove('active');
+        });
+        document.getElementById('sec-' + name).classList.remove('hidden');
+        const activeBtn = document.getElementById('tab-' + name);
+        if (activeBtn) activeBtn.classList.add('active');
+        if (name === 'store') renderProducts();
+        if (name === 'orders') renderCart();
+        if (name === 'admin') {
+          if (isAdminAuthenticated) {
+            document.getElementById('login-box').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('tg-token').value = localStorage.getItem('myh_tg_token') || '';
+            document.getElementById('tg-chat-id').value = localStorage.getItem('myh_tg_chat_id') || '';
+            renderSavedOrders();
+          } else {
+            document.getElementById('login-box').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+          }
+        }
+      }
+
+      function renderProducts() {
+        const grid = document.getElementById('products-grid');
+        if (!products.length) {
+          grid.innerHTML = '<p>لم يتم إضافة هوديز بعد.</p>';
+          return;
+        }
+        grid.innerHTML = products.map(function (p, i) {
+          const sizes = String(p.sizes || 'S, M, L, XL')
+            .split(',')
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+          const options = sizes.map(function (s) {
+            return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+          }).join('');
+          const imgHtml = p.img
+            ? '<img src="' + escapeHtml(p.img) + '" alt="' + escapeHtml(p.name) + '" />'
+            : '';
+          return (
+            '<div class="card">' +
+              imgHtml +
+              '<h3>' + escapeHtml(p.name) + '</h3>' +
+              '<p><strong>' + escapeHtml(p.price) + ' جنيه</strong></p>' +
+              '<label>المقاس:</label>' +
+              '<select id="sz-' + i + '">' + options + '</select>' +
+              '<button class="btn" data-add="' + i + '">إضافة للطلبات</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderCart() {
+        const list = document.getElementById('cart-list');
+        if (!cart.length) {
+          list.innerHTML = 'لا توجد طلبات مختارة.';
+          document.getElementById('cart-total').textContent = 'الإجمالي: 0 جنيه';
+          return;
+        }
+        let total = 0;
+        list.innerHTML = cart.map(function (item, i) {
+          total += Number(item.price) || 0;
+          return (
+            '<div class="order-item">' +
+              '<span>' + escapeHtml(item.name) + ' — مقاس ' + escapeHtml(item.size) + ' — ' + escapeHtml(item.price) + ' جنيه</span>' +
+              '<button class="btn-light" data-rm="' + i + '">حذف</button>' +
+            '</div>'
+          );
+        }).join('');
+        document.getElementById('cart-total').textContent = 'الإجمالي: ' + total + ' جنيه';
+      }
+
+      function renderSavedOrders() {
+        const body = document.getElementById('saved-orders-body');
+        if (!savedOrders.length) {
+          body.innerHTML = '<tr><td colspan="7">لا توجد طلبات بعد</td></tr>';
+          return;
+        }
+        body.innerHTML = savedOrders.map(function (o, i) {
+          return (
+            '<tr>' +
+              '<td>' + escapeHtml(o.itemsText) + '</td>' +
+              '<td>' + escapeHtml(o.sizesText) + '</td>' +
+              '<td>' + escapeHtml(o.total) + ' جنيه</td>' +
+              '<td dir="ltr">' + escapeHtml(o.phone1) + '</td>' +
+              '<td dir="ltr">' + escapeHtml(o.phone2 || '-') + '</td>' +
+              '<td>' + escapeHtml(o.address) + '</td>' +
+              '<td><button class="btn-light" data-del-order="' + i + '">حذف</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function readFile(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          showTab(el.dataset.tab);
+        });
+      });
+
+      document.getElementById('products-grid').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-add]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.add);
+        const p = products[idx];
+        if (!p) return;
+        const sizeEl = document.getElementById('sz-' + idx);
+        const size = sizeEl ? sizeEl.value : 'M';
+        cart.push({ name: p.name, price: Number(p.price) || 0, size: size });
+        document.getElementById('cart-count').textContent = cart.length;
+        alert('تمت الإضافة إلى الطلبات');
+      });
+
+      document.getElementById('cart-list').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-rm]');
+        if (!btn) return;
+        cart.splice(Number(btn.dataset.rm), 1);
+        document.getElementById('cart-count').textContent = cart.length;
+        renderCart();
+      });
+
+      document.getElementById('buy-btn').addEventListener('click', async function () {
+        if (!cart.length) {
+          alert('اختر هودي أولاً');
+          return;
+        }
+        const phone1 = document.getElementById('phone1').value.trim();
+        const phone2 = document.getElementById('phone2').value.trim();
+        const address = document.getElementById('address').value.trim();
+        if (!phone1 || !address) {
+          alert('اكتب رقم التليفون والعنوان');
+          return;
+        }
+
+        const total = cart.reduce(function (sum, item) {
+          return sum + (Number(item.price) || 0);
+        }, 0);
+        const itemsText = cart.map(function (item) { return item.name; }).join('، ');
+        const sizesText = cart.map(function (item) { return item.size; }).join('، ');
+
+        savedOrders.unshift({
+          itemsText: itemsText,
+          sizesText: sizesText,
+          total: total,
+          phone1: phone1,
+          phone2: phone2,
+          address: address,
+          time: new Date().toLocaleString('ar-EG')
+        });
+        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+
+        cart = [];
+        document.getElementById('cart-count').textContent = '0';
+        document.getElementById('phone1').value = '';
+        document.getElementById('phone2').value = '';
+        document.getElementById('address').value = '';
+        renderCart();
+
+        playAlertSound();
+        const banner = document.getElementById('new-order-alert');
+        banner.textContent = 'طلب جديد! ' + itemsText + ' (' + sizesText + ') — الإجمالي: ' + total + ' جنيه — تليفون: ' + phone1;
+        banner.classList.remove('hidden');
+
+        const plainMsg =
+          'طلب جديد MyH\nالطلبات: ' + itemsText +
+          '\nالمقاسات: ' + sizesText +
+          '\nالإجمالي: ' + total + ' جنيه' +
+          '\nتليفون: ' + phone1 +
+          '\nاحتياطي: ' + (phone2 || '-') +
+          '\nالعنوان: ' + address;
+
+        await sendTelegramAlert(plainMsg);
+
+        if (confirm('تم تسجيل طلبك! هل تريد إرسال تفاصيله على واتساب لصاحب المتجر الآن؟')) {
+          window.open('https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(plainMsg), '_blank');
+        }
+      });
+
+      document.getElementById('admin-trigger').addEventListener('click', function () {
+        adminClicks++;
+        if (adminClicks >= 5) {
+          adminClicks = 0;
+          showTab('admin');
+        }
+      });
+
+      document.getElementById('login-btn').addEventListener('click', function () {
+        const u = document.getElementById('admin-user').value.trim();
+        const p = document.getElementById('admin-pass').value.trim();
+        if (u === 'MYH' && p === '12 13 14 15 77 88') {
+          isAdminAuthenticated = true;
+          document.getElementById('login-box').classList.add('hidden');
+          document.getElementById('admin-panel').classList.remove('hidden');
+          document.getElementById('tg-token').value = localStorage.getItem('myh_tg_token') || '';
+          document.getElementById('tg-chat-id').value = localStorage.getItem('myh_tg_chat_id') || '';
+          renderSavedOrders();
+        } else {
+          document.getElementById('login-msg').textContent = 'بيانات غير صحيحة';
+        }
+      });
+
+      document.getElementById('save-tg-btn').addEventListener('click', function () {
+        if (!isAdminAuthenticated) return;
+        localStorage.setItem('myh_tg_token', document.getElementById('tg-token').value.trim());
+        localStorage.setItem('myh_tg_chat_id', document.getElementById('tg-chat-id').value.trim());
+        alert('تم حفظ إعدادات الإشعار');
+      });
+
+      document.getElementById('add-product-btn').addEventListener('click', async function () {
+        if (!isAdminAuthenticated) return;
+        const name = document.getElementById('p-name').value.trim();
+        const price = Number(document.getElementById('p-price').value);
+        const sizes = document.getElementById('p-sizes').value.trim() || 'S, M, L, XL';
+        const fileInput = document.getElementById('p-file');
+        const file = fileInput.files && fileInput.files[0];
+        let img = document.getElementById('p-url').value.trim();
+        if (!name || !price) {
+          alert('اكتب الاسم والسعر');
+          return;
+        }
+        if (file) {
+          img = await readFile(file);
+        }
+
+        products.push({ name: name, price: price, sizes: sizes, img: img });
+        localStorage.setItem('myh_p_v1', JSON.stringify(products));
+        document.getElementById('p-name').value = '';
+        document.getElementById('p-price').value = '';
+        document.getElementById('p-file').value = '';
+        document.getElementById('p-url').value = '';
+        alert('تمت الإضافة');
+        renderProducts();
+      });
+
+      document.getElementById('saved-orders-body').addEventListener('click', function (e) {
+        if (!isAdminAuthenticated) return;
+        const btn = e.target.closest('[data-del-order]');
+        if (!btn) return;
+        savedOrders.splice(Number(btn.dataset.delOrder), 1);
+        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+        renderSavedOrders();
+      });
+
+      document.getElementById('clear-orders-btn').addEventListener('click', function () {
+        if (!isAdminAuthenticated) return;
+        savedOrders = [];
+        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+        renderSavedOrders();
+      });
+
+      showTab('store');
+    })();
+  </script>
+</body>
+</html>
