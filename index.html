@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyH</title>
+  <title>موج</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, Tahoma, sans-serif; }
     body { margin: 0; background: #fff; color: #000; }
@@ -46,7 +46,7 @@
 <body>
 
   <header>
-    <div class="logo" data-tab="store">MyH</div>
+    <div class="logo" data-tab="store">موج</div>
     <nav>
       <button id="tab-store" class="active" data-tab="store">الهوديز</button>
       <button id="tab-orders" data-tab="orders">الطلبات (<span id="cart-count">0</span>)</button>
@@ -88,7 +88,7 @@
 
       <div id="login-box" class="box">
         <label for="admin-user">اسم المستخدم:</label>
-        <input type="text" id="admin-user" placeholder="MYH" />
+        <input type="text" id="admin-user" placeholder="موج" />
         <label for="admin-pass">كلمة المرور:</label>
         <input type="password" id="admin-pass" placeholder="كلمة المرور" />
         <button class="btn" id="login-btn">دخول</button>
@@ -147,7 +147,7 @@
 
   <footer>
     <p>رقم الشكاوى: <span dir="ltr">01070632474</span></p>
-    <p><span id="admin-trigger">© MyH</span></p>
+    <p><span id="admin-trigger">© موج</span></p>
   </footer>
 
   <script>
@@ -160,14 +160,14 @@
       let adminClicks = 0;
 
       try {
-        products = JSON.parse(localStorage.getItem('myh_p_v1') || '[]');
+        products = JSON.parse(localStorage.getItem('موج_p_v1') || '[]');
         if (!Array.isArray(products)) products = [];
       } catch (e) {
         products = [];
       }
 
       try {
-        savedOrders = JSON.parse(localStorage.getItem('myh_o_v1') || '[]');
+        savedOrders = JSON.parse(localStorage.getItem('موج_o_v1') || '[]');
         if (!Array.isArray(savedOrders)) savedOrders = [];
       } catch (e) {
         savedOrders = [];
@@ -201,8 +201,8 @@
       }
 
       async function sendTelegramAlert(text) {
-        const token = localStorage.getItem('myh_tg_token') || '';
-        const chatId = localStorage.getItem('myh_tg_chat_id') || '';
+        const token = localStorage.getItem('موج_tg_token') || '';
+        const chatId = localStorage.getItem('موج_tg_chat_id') || '';
         if (!token || !chatId) return;
         try {
           await fetch('https://api.telegram.org/bot' + encodeURIComponent(token) + '/sendMessage', {
@@ -228,8 +228,8 @@
           if (isAdminAuthenticated) {
             document.getElementById('login-box').classList.add('hidden');
             document.getElementById('admin-panel').classList.remove('hidden');
-            document.getElementById('tg-token').value = localStorage.getItem('myh_tg_token') || '';
-            document.getElementById('tg-chat-id').value = localStorage.getItem('myh_tg_chat_id') || '';
+            document.getElementById('tg-token').value = localStorage.getItem('موج_tg_token') || '';
+            document.getElementById('tg-chat-id').value = localStorage.getItem('موج_tg_chat_id') || '';
             renderSavedOrders();
           } else {
             document.getElementById('login-box').classList.remove('hidden');
@@ -373,7 +373,7 @@
           address: address,
           time: new Date().toLocaleString('ar-EG')
         });
-        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+        localStorage.setItem('موج_o_v1', JSON.stringify(savedOrders));
 
         cart = [];
         document.getElementById('cart-count').textContent = '0';
@@ -388,7 +388,7 @@
         banner.classList.remove('hidden');
 
         const plainMsg =
-          'طلب جديد MyH\nالطلبات: ' + itemsText +
+          'طلب جديد موج \nالطلبات: ' + itemsText +
           '\nالمقاسات: ' + sizesText +
           '\nالإجمالي: ' + total + ' جنيه' +
           '\nتليفون: ' + phone1 +
@@ -413,12 +413,12 @@
       document.getElementById('login-btn').addEventListener('click', function () {
         const u = document.getElementById('admin-user').value.trim();
         const p = document.getElementById('admin-pass').value.trim();
-        if (u === 'MYH' && p === '12 13 14 15 77 88') {
+        if (u === 'موج' && p === '12 13 14 15 77 88') {
           isAdminAuthenticated = true;
           document.getElementById('login-box').classList.add('hidden');
           document.getElementById('admin-panel').classList.remove('hidden');
-          document.getElementById('tg-token').value = localStorage.getItem('myh_tg_token') || '';
-          document.getElementById('tg-chat-id').value = localStorage.getItem('myh_tg_chat_id') || '';
+          document.getElementById('tg-token').value = localStorage.getItem('موج_tg_token') || '';
+          document.getElementById('tg-chat-id').value = localStorage.getItem('موج_tg_chat_id') || '';
           renderSavedOrders();
         } else {
           document.getElementById('login-msg').textContent = 'بيانات غير صحيحة';
@@ -427,8 +427,8 @@
 
       document.getElementById('save-tg-btn').addEventListener('click', function () {
         if (!isAdminAuthenticated) return;
-        localStorage.setItem('myh_tg_token', document.getElementById('tg-token').value.trim());
-        localStorage.setItem('myh_tg_chat_id', document.getElementById('tg-chat-id').value.trim());
+        localStorage.setItem('موج_tg_token', document.getElementById('tg-token').value.trim());
+        localStorage.setItem('موج_tg_chat_id', document.getElementById('tg-chat-id').value.trim());
         alert('تم حفظ إعدادات الإشعار');
       });
 
@@ -449,7 +449,7 @@
         }
 
         products.push({ name: name, price: price, sizes: sizes, img: img });
-        localStorage.setItem('myh_p_v1', JSON.stringify(products));
+        localStorage.setItem('موج_p_v1', JSON.stringify(products));
         document.getElementById('p-name').value = '';
         document.getElementById('p-price').value = '';
         document.getElementById('p-file').value = '';
@@ -463,14 +463,14 @@
         const btn = e.target.closest('[data-del-order]');
         if (!btn) return;
         savedOrders.splice(Number(btn.dataset.delOrder), 1);
-        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+        localStorage.setItem('موج_o_v1', JSON.stringify(savedOrders));
         renderSavedOrders();
       });
 
       document.getElementById('clear-orders-btn').addEventListener('click', function () {
         if (!isAdminAuthenticated) return;
         savedOrders = [];
-        localStorage.setItem('myh_o_v1', JSON.stringify(savedOrders));
+        localStorage.setItem('موج_o_v1', JSON.stringify(savedOrders));
         renderSavedOrders();
       });
 
