@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MYH Store</title>
+    <title>موج Store</title>
     <style>
         * {
             box-sizing: border-box;
@@ -155,7 +155,7 @@
 <body>
 
     <header>
-        <h1>MYH STORE</h1>
+        <h1>موج STORE</h1>
     </header>
 
     <main>
@@ -192,7 +192,7 @@
     </main>
 
     <footer id="footer">
-        <p>جميع الحقوق محفوظة MYH © 2026</p>
+        <p>جميع الحقوق محفوظة موج © 2026</p>
         <div id="admin-trigger" style="cursor: pointer; opacity: 0.1; height: 10px;">.</div>
     </footer>
 
@@ -209,7 +209,7 @@
 
     <script>
         // State
-        let products = JSON.parse(localStorage.getItem('myh_products')) || [];
+        let products = JSON.parse(localStorage.getItem('موج_products')) || [];
 
         // App Init
         window.onload = () => {
@@ -298,7 +298,7 @@
                 };
 
                 products.push(newProduct);
-                localStorage.setItem('myh_products', JSON.stringify(products));
+                localStorage.setItem('موج_products', JSON.stringify(products));
                 alert('تم حفظ المنتج بنجاح');
                 renderProducts();
                 // Reset form
