@@ -1,9 +1,8 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر MYH</title>
+    <title>MYH Store</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,212 +12,364 @@
         }
 
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background-color: #ffffff;
+            color: #000000;
             min-height: 100vh;
-            background-color: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        header, footer {
+            border: 2px solid #000;
             padding: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 40px 20px;
+            flex-grow: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Forms and Inputs */
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #000;
+            margin-bottom: 15px;
+            background: #fff;
+            color: #000;
+            font-size: 16px;
+        }
+
+        button {
+            background: #000;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        button:disabled {
+            background: #ccc;
+            border-color: #ccc;
+            cursor: not-allowed;
+            color: #fff;
+        }
+
+        /* Admin Panel */
+        #admin-panel {
+            border: 3px solid #000;
+            padding: 20px;
+            margin-bottom: 40px;
+            display: none;
+            background: #f9f9f9;
+        }
+
+        .size-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Storefront */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
         }
 
         .product-card {
-            background: #fff;
+            border: 2px solid #000;
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 300px;
             position: relative;
-            text-align: center;
         }
 
         .product-card img {
             width: 100%;
-            height: 200px;
+            height: 300px;
             object-fit: cover;
-            border-radius: 8px;
+            border: 1px solid #000;
             margin-bottom: 15px;
         }
 
-        .stock-badge, .discount-badge {
+        .badge {
             position: absolute;
-            top: 25px;
+            top: 30px;
+            left: 30px;
+            background: #000;
             color: #fff;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
+            padding: 5px 10px;
             font-weight: bold;
+        }
+
+        .badge.discount {
+            background: #fff;
+            color: #000;
+            border: 2px solid #000;
+            right: 30px;
+            left: auto;
+        }
+
+        .price-old {
+            text-decoration: line-through;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .stock-alert {
+            color: red;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
             display: none;
         }
 
-        .stock-badge {
-            left: 25px;
-        }
-
-        .discount-badge {
-            right: 25px;
-            background-color: #e74c3c;
-        }
-
-        .product-card h3 {
-            margin: 10px 0;
-            color: #333;
-        }
-
-        .price-container {
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-        }
-
-        .old-price {
-            text-decoration: line-through;
-            color: #999;
-            font-size: 0.95rem;
-            margin-left: 8px;
-            display: inline-block;
-        }
-
-        .final-price {
-            color: #e67e22;
-            font-weight: bold;
-        }
-
-        select {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-
-        .buy-btn {
-            width: 100%;
-            padding: 12px;
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-
-        .buy-btn:hover {
-            background-color: #219150;
-        }
-
-        .buy-btn:disabled {
-            background-color: #ccc;
-            cursor: not-allowed;
+        .login-box {
+            background: #fff;
+            padding: 40px;
+            border: 2px solid #000;
+            max-width: 400px;
+            width: 90%;
         }
     </style>
 </head>
 <body>
 
-    <div class="product-card">
-        <!-- شارة الخصم -->
-        <div id="discount-badge" class="discount-badge">خصم 20%</div>
-        <!-- شارة المخزون -->
-        <div id="stock-badge" class="stock-badge"></div>
+    <header>
+        <h1>MYH STORE</h1>
+    </header>
 
-        <img src="https://via.placeholder.com/300x200" alt="هودي شتوي أسود">
+    <main>
+        <!--Admin Section-->
+        <section id="admin-panel">
+            <h2>لوحة التحكم (Admin)</h2>
+            <hr style="border:1px solid #000; margin: 15px 0;">
+            <input type="text" id="p-name" placeholder="اسم المنتج">
+            <input type="file" id="p-image" accept="image/*">
+            <input type="number" id="p-price" placeholder="السعر الأساسي">
+            <input type="number" id="p-discount" placeholder="نسبة الخصم (0 إذا لا يوجد)">
+            <input type="text" id="p-colors" placeholder="الألوان المتاحة (مفصولة بفاصلة)">
+            
+            <h4>المقاسات والكمية</h4>
+            <div id="sizes-container">
+                <div class="size-row">
+                    <input type="text" class="s-size" placeholder="المقاس (مثل S, M, L)">
+                    <input type="number" class="s-stock" placeholder="الكمية">
+                </div>
+            </div>
+            <button type="button" onclick="addSizeInput()" style="background:#fff; color:#000; border:1px solid #000;">+ إضافة مقاس</button>
+            
+            <button onclick="saveProduct()" style="margin-top: 20px;">حفظ المنتج</button>
+        </section>
 
-        <h3>هودي شتوي أسود</h3>
-        
-        <div class="price-container">
-            <span id="old-price" class="old-price"></span>
-            <span id="final-price" class="final-price"></span>
+        <!--Customer Storefront-->
+        <section id="storefront">
+            <h2>المنتجات</h2>
+            <hr style="border:1px solid #000; margin: 15px 0;">
+            <div id="products-grid" class="products-grid">
+                <!-- المنتجات هتظهر هنا -->
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <p>جميع الحقوق محفوظة MYH © 2026</p>
+        <div id="admin-trigger" style="cursor: pointer; opacity: 0.1; height: 10px;">.</div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2>تسجيل الدخول</h2>
+            <input type="text" id="login-user" placeholder="اسم المستخدم">
+            <input type="password" id="login-pass" placeholder="كلمة المرور">
+            <button onclick="checkLogin()">دخول</button>
+            <button onclick="closeLogin()" style="background:#ccc; border-color:#ccc; color:#000;">إلغاء</button>
         </div>
-
-        <select id="size-selector">
-            <option value="M">مقاس M</option>
-            <option value="L">مقاس L</option>
-            <option value="XL">مقاس XL</option>
-        </select>
-
-        <button id="buy-btn" onclick="placeOrder()">إتمام الطلب</button>
     </div>
 
     <script>
-        // بيانات المنتج (تقدر تغير نسبة الخصم أو السعر من هنا)
-        let product = {
-            name: "هودي شتوي أسود",
-            price: 600,       // السعر الأصلي
-            discount: 25,     // نسبة الخصم بالمية (0 يعني مفيش خصم)
-            stock: 3          // رصيد المخزون
+        // State
+        let products = JSON.parse(localStorage.getItem('myh_products')) || [];
+
+        // App Init
+        window.onload = () => {
+            renderProducts();
+            setupAdminTrigger();
         };
 
-        // تشغيل التحقق أول ما الصفحة تفتح
-        updateUI();
-
-        function updateUI() {
-            updateStockUI();
-            updatePriceUI();
+        // ADMIN TRIGGER (5 TAPS)
+        let tapCount = 0;
+        let tapTimeout;
+        function setupAdminTrigger() {
+            document.getElementById('footer').addEventListener('click', () => {
+                tapCount++;
+                clearTimeout(tapTimeout);
+                tapTimeout = setTimeout(() => { tapCount = 0; }, 2000);
+                if (tapCount >= 5) {
+                    document.getElementById('login-overlay').style.display = 'flex';
+                    tapCount = 0;
+                }
+            });
         }
 
-        function updateStockUI() {
-            const badge = document.getElementById('stock-badge');
-            const buyBtn = document.getElementById('buy-btn');
-
-            if (product.stock === 0) {
-                badge.textContent = "نفذت الكمية";
-                badge.style.backgroundColor = "#ff4d4f";
-                badge.style.display = "block";
-                buyBtn.disabled = true;
-                buyBtn.textContent = "غير متاح حالياً";
-            } else if (product.stock <= 2) {
-                badge.textContent = `باقي ${product.stock} قطع فقط!`;
-                badge.style.backgroundColor = "#faad14";
-                badge.style.display = "block";
-                buyBtn.disabled = false;
-                buyBtn.textContent = "إتمام الطلب";
+        function checkLogin() {
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            if (user === 'موج' && pass === '121314157788') {
+                document.getElementById('admin-panel').style.display = 'block';
+                closeLogin();
             } else {
-                badge.style.display = "none";
-                buyBtn.disabled = false;
-                buyBtn.textContent = "إتمام الطلب";
+                alert('بيانات الدخول غير صحيحة');
             }
         }
 
-        function updatePriceUI() {
-            const discountBadge = document.getElementById('discount-badge');
-            const oldPriceEl = document.getElementById('old-price');
-            const finalPriceEl = document.getElementById('final-price');
-
-            if (product.discount > 0) {
-                // حساب السعر الجديد بعد الخصم
-                const discountAmount = product.price * (product.discount / 100);
-                const finalPrice = product.price - discountAmount;
-
-                // إظهار الشارة والسعر القديم مشطوب
-                discountBadge.style.display = "block";
-                oldPriceEl.textContent = `${product.price} جنيه`;
-                finalPriceEl.textContent = `${finalPrice} جنيه`;
-            } else {
-                // إخفاء الخصم وإظهار السعر العادي
-                discountBadge.style.display = "none";
-                oldPriceEl.textContent = "";
-                finalPriceEl.textContent = `${product.price} جنيه`;
-            }
+        function closeLogin() {
+            document.getElementById('login-overlay').style.display = 'none';
         }
 
-        function placeOrder() {
-            if (product.stock > 0) {
-                product.stock--;
-                
-                // تحديث الواجهة فوراً
-                updateStockUI();
-                
-                // رسالة تأكيد (هيعرف السعر النهائي اللي هيتحاسب عليه)
-                const finalPrice = product.discount > 0 
-                    ? (product.price - (product.price * (product.discount / 100))) 
-                    : product.price;
+        // ADMIN FUNCTIONS
+        function addSizeInput() {
+            const container = document.getElementById('sizes-container');
+            const div = document.createElement('div');
+            div.className = 'size-row';
+            div.innerHTML = `
+                <input type="text" class="s-size" placeholder="المقاس">
+                <input type="number" class="s-stock" placeholder="الكمية">
+            `;
+            container.appendChild(div);
+        }
 
-                alert(`تم تسجيل طلبك بنجاح! الإجمالي المطلوب: ${finalPrice} جنيه.`);
+        function saveProduct() {
+            const name = document.getElementById('p-name').value;
+            const imageInput = document.getElementById('p-image');
+            const price = parseFloat(document.getElementById('p-price').value);
+            const discount = parseFloat(document.getElementById('p-discount').value) || 0;
+            const colors = document.getElementById('p-colors').value.split(',').map(c => c.trim()).filter(Boolean);
+
+            if (!name || imageInput.files.length === 0 || isNaN(price)) {
+                alert('يرجى ملء الحقول الأساسية');
+                return;
             }
+
+            const sizeRows = document.querySelectorAll('.size-row');
+            const sizes = [];
+            let totalStock = 0;
+
+            sizeRows.forEach(row => {
+                const s = row.querySelector('.s-size').value;
+                const st = parseInt(row.querySelector('.s-stock').value) || 0;
+                if (s) {
+                    sizes.push({ size: s, stock: st });
+                    totalStock += st;
+                }
+            });
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newProduct = {
+                    id: Date.now(),
+                    name,
+                    image: e.target.result,
+                    price,
+                    discount,
+                    colors,
+                    sizes,
+                    totalStock
+                };
+
+                products.push(newProduct);
+                localStorage.setItem('myh_products', JSON.stringify(products));
+                alert('تم حفظ المنتج بنجاح');
+                renderProducts();
+                // Reset form
+                document.getElementById('p-name').value = '';
+                document.getElementById('p-price').value = '';
+                document.getElementById('p-discount').value = '';
+                document.getElementById('p-colors').value = '';
+                document.getElementById('sizes-container').innerHTML = `
+                    <div class="size-row">
+                        <input type="text" class="s-size" placeholder="المقاس (مثل S, M, L)">
+                        <input type="number" class="s-stock" placeholder="الكمية">
+                    </div>`;
+            };
+            reader.readAsDataURL(imageInput.files[0]);
+        }
+
+        // STOREFRONT FUNCTIONS
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            products.forEach(product => {
+                // Calculate stock
+                const availableSizes = product.sizes.filter(s => s.stock > 0);
+                const isOutOfStock = availableSizes.length === 0;
+
+                // Calculate price
+                const finalPrice = product.discount > 0 ? product.price - (product.price * (product.discount / 100)) : product.price;
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                let discountBadge = '';
+                let priceHtml = `<span>${finalPrice} ج.م</span>`;
+                if (product.discount > 0) {
+                    discountBadge = `<div class="badge discount">خصم ${product.discount}%</div>`;
+                    priceHtml = `<span>${finalPrice} ج.م</span><span class="price-old">${product.price} ج.م</span>`;
+                }
+
+                let stockBadge = '';
+                if (isOutOfStock) {
+                    stockBadge = `<div class="badge">نفدت الكمية</div>`;
+                } else if (product.totalStock <= 3) {
+                    stockBadge = `<div class="badge">باقي ${product.totalStock} قطع</div>`;
+                }
+
+                let sizeOptions = availableSizes.map(s => `<option value="${s.size}">${s.size}</option>`).join('');
+                let colorOptions = product.colors.map(c => `<option value="${c}">${c}</option>`).join('');
+
+                card.innerHTML = `
+                    ${discountBadge}
+                    ${stockBadge}
+                    <img src="${product.image}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p style="margin: 10px 0;">${priceHtml}</p>
+                    
+                    <p>الألوان المتاحة:</p>
+                    <select>${colorOptions}</select>
+
+                    <p>المقاس:</p>
+                    <select ${isOutOfStock ? 'disabled' : ''}>
+                        ${availableSizes.length ? sizeOptions : '<option>لا توجد مقاسات</option>'}
+                    </select>
+
+                    <button ${isOutOfStock ? 'disabled' : ''} onclick="alert('تم الطلب بنجاح!')">
+                        ${isOutOfStock ? 'غير متاح' : 'إتمام الطلب'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
         }
     </script>
-
 </body>
 </html>
